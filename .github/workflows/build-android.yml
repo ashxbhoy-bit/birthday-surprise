@@ -1,0 +1,72 @@
+name: Build Android app
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - app/**
+      - build.gradle
+      - settings.gradle
+      - gradle.properties
+      - index.html
+      - song.mp3
+      - video1.mov
+      - video2.mov
+      - .github/workflows/build-android.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK components and FFmpeg
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          sudo apt-get update
+          sudo apt-get install --yes ffmpeg
+
+      - name: Prepare offline media assets
+        run: |
+          mkdir -p app/src/main/assets/birthday
+          cp index.html song.mp3 video1.mov video2.mov app/src/main/assets/birthday/
+          ffmpeg -y -i video1.mov -map 0:v:0 -map 0:a:0? -c:v libx264 -preset veryfast -crf 24 -pix_fmt yuv420p -c:a aac -movflags +faststart app/src/main/assets/birthday/video1.mp4
+          ffmpeg -y -i video2.mov -map 0:v:0 -map 0:a:0? -c:v libx264 -preset veryfast -crf 24 -pix_fmt yuv420p -c:a aac -movflags +faststart app/src/main/assets/birthday/video2.mp4
+          sed -i 's/video1\.mov/video1.mp4/g; s/video2\.mov/video2.mp4/g' app/src/main/assets/birthday/index.html
+          rm app/src/main/assets/birthday/video1.mov app/src/main/assets/birthday/video2.mov
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build debug APK
+        run: gradle --no-daemon assembleDebug
+
+      - name: Publish latest APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk Birthday-Surprise.apk
+          if gh release view birthday-android-latest >/dev/null 2>&1; then
+            gh release upload birthday-android-latest Birthday-Surprise.apk --clobber
+          else
+            gh release create birthday-android-latest Birthday-Surprise.apk \
+              --title "Birthday Surprise Android app" \
+              --notes "Install the APK on an Android phone to enjoy the birthday surprise offline." \
+              --prerelease
+          fi
