@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>For You ❤️</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:#ffeef2;font-family:'Segoe UI',sans-serif;overflow-x:hidden}
+.hidden{display:none!important}
+#screen1{position:fixed;inset:0;background:#000;z-index:100;display:flex;flex-direction:column;justify-content:center;align-items:center}
+#screen1 video{width:100%;height:100%;object-fit:cover}
+#tapHint{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.6);color:#fff;padding:10px 18px;border-radius:25px;font-size:14px;pointer-events:none;animation:pulse 1.5s infinite;white-space:nowrap}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+#playIcon{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:80px;height:80px;background:rgba(255,255,255,.9);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;pointer-events:none}
+.screen{min-height:100vh;padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+h2{color:#ff2e63;margin-bottom:10px;text-align:center}
+video.card{width:100%;max-width:400px;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.2);background:#000}
+p{color:#555;text-align:center;margin-top:10px}
+.btn{background:#ff2e63;color:#fff;border:none;padding:15px 30px;border-radius:30px;font-size:17px;font-weight:bold;margin-top:20px;box-shadow:0 5px 15px rgba(255,46,99,.4)}
+.letter{background:#fff;padding:25px;border-radius:20px;max-width:420px;line-height:1.7;color:#333;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+.letter h2{color:#ff2e63}
+
+/* --- FLYING BALLOONS GAME --- */
+#screen3{padding:0;overflow:hidden;position:relative;background:linear-gradient(#ffeef2,#fff);height:100vh}
+.game-top{position:absolute;top:0;left:0;right:0;z-index:10;text-align:center;padding:20px;background:linear-gradient(rgba(255,238,242,.95),transparent)}
+.game-top h2{font-size:24px}
+#counter{font-size:16px;color:#ff2e63;font-weight:bold;background:#fff;padding:6px 14px;border-radius:20px;display:inline-block;margin-top:5px;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+#sky{position:relative;width:100%;height:100vh;overflow:hidden}
+.balloon{position:absolute;bottom:-130px;width:70px;height:90px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer;animation:flyUp linear forwards;box-shadow:inset -8px -8px 15px rgba(0,0,0,.15)}
+.balloon:after{content:'';position:absolute;bottom:-18px;left:50%;width:2px;height:18px;background:#999}
+@keyframes flyUp{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-115vh) rotate(3deg)}}
+.pop{animation:popAnim .3s forwards!important}
+@keyframes popAnim{to{transform:scale(1.6);opacity:0}}
+
+.popup{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:200;padding:20px}
+.popup-box{background:#fff;padding:30px;border-radius:20px;text-align:center;max-width:320px}
+.popup-box p{color:#ff2e63;font-size:19px;font-weight:bold;margin:10px 0}
+.music{position:fixed;bottom:15px;right:15px;width:45px;height:45px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 4px 10px rgba(0,0,0,.2);z-index:999}
+</style>
+</head>
+<body>
+
+<div class="music" onclick="toggleMusic()">🎵</div>
+<audio id="song" loop><source src="song.mp3" type="audio/mpeg"></audio>
+
+<!-- 1. VIDEO 1 -->
+<div id="screen1">
+  <video id="v1" src="video1.mov" playsinline preload="auto"></video>
+  <div id="playIcon">▶️</div>
+  <div id="tapHint">Double Tap to Play ❤️</div>
+</div>
+
+<!-- 2. LETTER -->
+<div id="screen2" class="screen hidden">
+  <div class="letter">
+    <h2>💌 My Dearest Rasmalai 💌</h2>
+    Hey... My love<br>Today is your birthday and I just wanted to remind you how much you truly mean to me.<br><br>
+    You came into my life like a soft breeze and made everything feel warmer, lighter, and happier.<br><br>
+    I know we fight, I know we have misunderstandings, but no matter what happens, you always stay in my heart. And I will always be there for you - in your happiest days and even in your toughest ones.<br><br>
+    You deserve all the love, care, and happiness in this world. And I promise, I will always try my best to make you smile.<br><br>
+    You are the most beautiful person I have ever known - not just by face, but by heart. Your smile is my favourite place. Your voice is my favourite sound. And your happiness is my biggest wish.<br><br>
+    On your special day, I just want to say...<br>
+    Thank you for being you.<br>
+    Thank you for coming into my life.<br>
+    Thank you for making me feel loved.<br><br>
+    Happy Birthday, My Rasmalai 🎂❤️<br>Always Yours...
+  </div>
+  <button class="btn" onclick="show('screen3')">Pop The Balloons 🎈</button>
+</div>
+
+<!-- 3. FLYING BALLOONS GAME -->
+<div id="screen3" class="screen hidden">
+  <div class="game-top">
+    <h2>🎈 Pop The Balloons 🎈</h2>
+    <p style="margin:0">Tap any 5 balloons to reveal your wishes!</p>
+    <div id="counter">0 / 5 Popped</div>
+  </div>
+  <div id="sky"></div>
+</div>
+
+<!-- 4. LAST VIDEO -->
+<div id="screen4" class="screen hidden">
+  <h2>Last Surprise... For You ❤️</h2>
+  <video class="card" id="v2" src="video2.mov" controls playsinline></video>
+  <p>Happy Birthday My Love 🎂<br>I Love You Forever ❤️</p>
+</div>
+
+<div id="popup" class="popup hidden">
+  <div class="popup-box">
+    <div style="font-size:40px">💖</div>
+    <p id="wishText"></p>
+    <button class="btn" onclick="closePopup()">Next ❤️</button>
+  </div>
+</div>
+
+<script>
+let v1=document.getElementById('v1');
+let playIcon=document.getElementById('playIcon');
+let tapHint=document.getElementById('tapHint');
+let song=document.getElementById('song');
+let lastTap=0;
+document.getElementById('screen1').addEventListener('click', function(){
+  let now=Date.now();
+  if(now-lastTap<400){
+    v1.play(); song.play().catch(()=>{});
+    playIcon.style.display='none'; tapHint.style.display='none';
+    v1.setAttribute('controls','');
+  }
+  lastTap=now;
+});
+v1.addEventListener('ended', ()=>{
+  document.getElementById('screen1').style.display='none';
+  document.getElementById('screen2').classList.remove('hidden');
+  window.scrollTo(0,0);
+});
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));
+  document.getElementById('screen1').style.display='none';
+  document.getElementById(id).classList.remove('hidden');
+  window.scrollTo(0,0);
+  if(id==='screen3') startGame();
+  if(id==='screen4') document.getElementById('v2').play().catch(()=>{});
+}
+function toggleMusic(){ if(song.paused) song.play(); else song.pause(); }
+
+// --- GAME LOGIC ---
+let wishes=[
+"I'm so lucky to call you mine.",
+"Here's to a lifetime of birthdays together. I adore you.",
+"You're not just my friend, you're my everything.",
+"Happy birthday to the most gorgeous, kind-hearted, impossible-to-resist person I know. I'm so lucky you're mine.",
+"You're the sunshine in my life. Never stop shining."
+];
+let popped=0;
+let gameStarted=false;
+let colors=['#ff2e63','#7b2ff7','#0099ff','#00c853','#ff9800','#ff4081','#ffca28'];
+let sky=document.getElementById('sky');
+
+function createBalloon(){
+  if(popped>=5) return;
+  let b=document.createElement('div');
+  b.className='balloon';
+  b.style.left=Math.random()*85+'%';
+  b.style.background=colors[Math.floor(Math.random()*colors.length)];
+  b.innerHTML='🎈';
+  let duration=5+Math.random()*4;
+  b.style.animationDuration=duration+'s';
+  b.onclick=()=>{
+    if(popped>=5) return;
+    b.classList.add('pop');
+    setTimeout(()=>b.remove(),200);
+    openWish();
+  };
+  sky.appendChild(b);
+  setTimeout(()=>{ if(b.parentNode) b.remove(); }, duration*1000+500);
+}
+function startGame(){
+  if(gameStarted) return;
+  gameStarted=true;
+  popped=0;
+  document.getElementById('counter').innerText='0 / 5 Popped';
+  setInterval(createBalloon, 600);
+  for(let i=0;i<5;i++) setTimeout(createBalloon, i*400);
+}
+function openWish(){
+  document.getElementById('wishText').innerText=wishes[popped];
+  document.getElementById('popup').classList.remove('hidden');
+  popped++;
+  document.getElementById('counter').innerText=popped+' / 5 Popped';
+}
+function closePopup(){
+  document.getElementById('popup').classList.add('hidden');
+  if(popped>=5){
+    setTimeout(()=>show('screen4'),300);
+  }
+}
+</script>
+</body>
+</html>
