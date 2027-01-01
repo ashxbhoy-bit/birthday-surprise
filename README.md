@@ -1,6 +1,8 @@
 # birthday-surprise
 A public birthday surprise page
 
+Share the hosted birthday page: https://ashxbhoy-bit.github.io/birthday-surprise/
+
 ## Android app
 
 The Android app packages the birthday page, song, and videos for offline use.
